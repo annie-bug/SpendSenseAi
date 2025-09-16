@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User{
+  id String @id @default(uuid())
+  clerkUserId String @unique
+  email String @unique
+  name String?
+  imageUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Records Record[]
+}
+
+model Record{
+  id String @id @default(uuid()) //unique id for each transaction
+  text String //description of the transaction eg: bought coffee
+  amount Float //amonut spent in the transaction
+  category String @default("Other") //category of the transaction eg: Food, Shopping, etc. Defaults to "Other" if not provided
+  date DateTime @default(now()) //date of the transaction. Defaults to current date if not provided
+  userId String //stores the user's id who created the transaction. Acts as foreign key
+  user User @relation(fields: [userId], references: [clerkUserId], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([userId])
+}
